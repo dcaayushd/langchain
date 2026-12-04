@@ -2,6 +2,8 @@
 
 from typing import Any, Literal
 
+from typing_extensions import override
+
 from langchain_core.messages.base import BaseMessage
 
 
@@ -31,6 +33,22 @@ class RemoveMessage(BaseMessage):
             raise ValueError(msg)
 
         super().__init__("", id=id, **kwargs)
+
+    @override
+    def __eq__(self, other: object) -> bool:
+        """Compare removal messages, including the ID of the target message.
+
+        Args:
+            other: The object to compare with.
+
+        Returns:
+            Whether the messages are equal.
+        """
+        if isinstance(other, RemoveMessage) and self.id != other.id:
+            return False
+        return super().__eq__(other)
+
+    __hash__ = None
 
     @classmethod
     def _lc_load_kwargs(cls, kwargs: dict[str, Any]) -> dict[str, Any]:

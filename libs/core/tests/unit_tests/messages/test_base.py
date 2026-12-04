@@ -2,7 +2,7 @@ import itertools
 
 import pytest
 
-from langchain_core.messages import AIMessage, BaseMessage, HumanMessage
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, RemoveMessage
 
 
 def test_default_id_is_auto_generated() -> None:
@@ -25,6 +25,19 @@ def test_given_ids_compared() -> None:
     assert HumanMessage("hi", id="a") != HumanMessage("hi")
     assert AIMessage("hi", id="lc_run--1") != AIMessage("hi")
     assert AIMessage("hi", id="lc_run--1") != AIMessage("hi", id="lc_run--2")
+
+
+def test_remove_messages_compare_target_ids() -> None:
+    first_id = HumanMessage("first").id
+    second_id = HumanMessage("second").id
+    assert first_id is not None
+    assert second_id is not None
+
+    first = RemoveMessage(id=first_id)
+    second = RemoveMessage(id=second_id)
+    assert first != second
+    assert first == RemoveMessage(id=first_id)
+    assert first != RemoveMessage(id=first_id, name="other")
 
 
 def test_equality_is_transitive() -> None:
